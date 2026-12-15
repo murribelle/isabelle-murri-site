@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play a short interactive ski-day story: read the mountain, choose your route, and build a day that works for your crew.">
+  <title>Ski Day Story | Isabelle Murri</title>
+  <style>
+    :root{--snow:#f2f7fb;--white:#fff;--navy:#18334a;--ink:#243d52;--muted:#587083;--blue:#2e719f;--sky:#dcecf7;--line:#cfdee9;--good:#dff1eb;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--snow);color:var(--ink);font:15px/1.65 var(--sans)}
+    a{color:inherit}
+    a:focus-visible,button:focus-visible{outline:3px solid #3185bb;outline-offset:3px}
+    .topbar{min-height:70px;padding:0 max(22px,calc((100vw - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--white);border-bottom:1px solid var(--line)}
+    .brand{font:700 19px/1 var(--serif);letter-spacing:.03em;text-decoration:none;color:var(--navy)}.brand span{font:700 9px/1 var(--sans);color:var(--blue);letter-spacing:.18em;margin-left:8px}
+    .topbar nav{display:flex;gap:22px}.topbar nav a{font-size:11px;font-weight:700;color:var(--muted);text-decoration:none}.topbar nav a:hover{text-decoration:underline;text-underline-offset:4px;color:var(--blue)}
+    .wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
+    .intro{padding:54px 0 29px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px}.eyebrow{margin:0 0 11px;color:var(--blue);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}.intro h1{margin:0;color:var(--navy);font:600 clamp(39px,6vw,64px)/1.02 var(--serif);letter-spacing:-.04em}.intro h1 em{color:var(--blue);font-weight:400}.intro-copy{max-width:390px;margin:0;color:var(--muted);font-size:13px}
+    .game-shell{margin-bottom:72px;background:var(--white);border:1px solid var(--line);box-shadow:0 18px 55px rgba(24,51,74,.09)}
+    .mountain-bar{min-height:56px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--navy);color:#f7fbff}.condition-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.condition-label span{color:#b8d9ec}.run-count{font-size:10px;color:#d4e5ef;letter-spacing:.08em}
+    .game-screen{padding:30px 34px 36px}.start-grid{display:grid;grid-template-columns:1fr .8fr;gap:38px;align-items:center;min-height:290px}.start-copy h2,.scene-copy h2,.result-copy h2{font:600 clamp(29px,4vw,42px)/1.14 var(--serif);letter-spacing:-.025em;color:var(--navy);margin:0 0 13px}.start-copy p,.scene-copy p,.result-copy>p{color:var(--muted);font-size:13px;max-width:540px}.start-button,.restart-button{border:0;background:var(--blue);color:white;padding:13px 19px;font:700 11px var(--sans);letter-spacing:.04em;cursor:pointer;transition:background .2s,transform .2s}.start-button:hover,.restart-button:hover{background:var(--navy);transform:translateY(-1px)}
+    .mountain-art{min-height:230px;position:relative;overflow:hidden;background:linear-gradient(165deg,#dcecf7 0 46%,#b5d0e3 46% 61%,#7fa9c4 61% 72%,#eaf3f8 72%);display:grid;place-items:center}.mountain-art:before,.mountain-art:after{content:"";position:absolute;bottom:0;width:0;height:0;border-left:180px solid transparent;border-right:180px solid transparent;border-bottom:190px solid rgba(47,97,132,.43)}.mountain-art:before{left:-27px}.mountain-art:after{right:-40px;border-left-width:145px;border-right-width:145px;border-bottom-width:154px;border-bottom-color:rgba(32,79,112,.44)}.sun{position:absolute;top:28px;right:32px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 0 0 12px rgba(255,255,255,.26)}.art-caption{position:absolute;z-index:1;left:16px;bottom:13px;color:#fff;font-size:9px;font-weight:700;letter-spacing:.17em;text-shadow:0 1px 4px #35566e}
+    .scene-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.step-name{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.15em;text-transform:uppercase}.progress{width:min(230px,42%);height:6px;background:#e8f0f5;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);transition:width .3s}
+    .scene-grid{display:grid;grid-template-columns:.78fr 1.22fr;gap:33px}.scene-copy{padding:7px 0}.weather-chip{display:inline-block;margin-bottom:14px;padding:5px 9px;background:var(--sky);color:var(--navy);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.choices{display:grid;gap:10px}.choice{width:100%;padding:14px 15px;display:grid;grid-template-columns:30px 1fr;gap:12px;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font:500 12px/1.55 var(--sans);transition:border .2s,background .2s,transform .2s}.choice:hover{border-color:var(--blue);background:#f6fbff;transform:translateX(2px)}.choice-number{width:25px;height:25px;display:grid;place-items:center;background:var(--sky);color:var(--blue);font-weight:700;border-radius:50%}
+    .feedback{margin-top:19px;padding:13px 15px;background:var(--good);border-left:3px solid #4e9c83;color:#285744;font-size:12px}.feedback p{margin:0 0 10px}.next-button{border:0;background:transparent;color:#245a7d;padding:2px 0;font:700 11px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:4px}.next-button:hover{color:var(--navy)}
+    .results-grid{display:grid;grid-template-columns:1fr .9fr;gap:38px;align-items:start}.score-plate{margin:17px 0 20px;display:flex;align-items:center;gap:17px}.score-number{width:88px;height:88px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--snow);color:var(--navy);font:600 30px/1 var(--serif)}.score-number small{font:700 9px var(--sans);color:var(--muted);margin-left:1px}.score-label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.score-label strong{display:block;color:var(--blue);font:600 21px/1.3 var(--serif);letter-spacing:0;text-transform:none}
+    .story-result{margin:17px 0 21px;padding:15px 17px;background:var(--sky);border-left:3px solid var(--blue)}.story-result .eyebrow{margin-bottom:6px}.story-result p:last-child{margin:0;color:var(--ink);font-size:12px;line-height:1.65}.stats{padding:20px;background:var(--snow);border:1px solid var(--line)}.stats h3{margin:0 0 15px;color:var(--navy);font:600 19px var(--serif)}.stat-row{margin:12px 0}.stat-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;color:var(--muted);font-size:10px}.stat-track{height:7px;background:#dfeaf2;border-radius:8px;overflow:hidden}.stat-fill{height:100%;background:var(--blue);border-radius:8px;transition:width .5s}.trail-notes{margin:22px 0;padding:0;list-style:none}.trail-notes li{padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}.trail-notes li:before{content:"↗";color:var(--blue);margin-right:9px;font-weight:700}.result-copy .restart-button{margin-top:4px}
+    .footnote{padding:0 0 27px;text-align:center;color:#718697;font-size:10px}.footnote a{color:var(--blue);text-decoration:none}.footnote a:hover{text-decoration:underline}
+    [hidden]{display:none!important}
+    @media(max-width:720px){.topbar{padding:15px 20px;align-items:flex-start;flex-direction:column}.topbar nav{flex-wrap:wrap;gap:10px 17px}.intro{grid-template-columns:1fr;gap:12px;padding-top:39px}.start-grid,.scene-grid,.results-grid{grid-template-columns:1fr}.start-grid{gap:22px}.mountain-art{min-height:180px}.game-screen{padding:23px 20px 28px}.mountain-bar{padding-inline:18px}.scene-grid{gap:17px}.results-grid{gap:22px}}
+    @media(max-width:460px){.wrap{width:calc(100% - 26px)}.intro h1{font-size:43px}.game-screen{padding:19px 15px 23px}.mountain-bar{align-items:flex-start;flex-direction:column;gap:4px}.scene-head{align-items:flex-start;flex-direction:column}.progress{width:100%}.choice{padding:12px}.score-plate{gap:12px}.score-number{width:76px;height:76px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="scratch.html">IM <span>OUTSIDE</span></a>
+    <nav aria-label="Main navigation"><a href="scratch.html">← Back to Ski Days</a><a href="../index.html">Professional overview</a><a href="resume.html">Resume</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div><p class="eyebrow">A THREE-CHOICE MOUNTAIN STORY</p><h1>Ski Day <em>Story</em></h1></div>
+      <p class="intro-copy">Read the conditions, make a few calls for your crew, and see what kind of mountain day you build. Every run is a different mix of readiness, mountain sense, and group spirit.</p>
+    </section>
+
+    <section class="game-shell" aria-label="Ski Day Story game">
+      <div class="mountain-bar"><span class="condition-label" id="condition-label">Today's conditions <span>—</span></span><span class="run-count" id="run-count">READY WHEN YOU ARE</span></div>
+      <div class="game-screen" id="game-screen" aria-live="polite">
+        <div class="start-grid" id="start-screen">
+          <div class="start-copy"><p class="eyebrow">YOUR MOUNTAIN, YOUR CALLS</p><h2>Can you shape a day everyone remembers?</h2><p>You'll get three moments to choose what happens next. The mountain conditions change each time you play, so your best plan might change too.</p><button class="start-button" id="start-button" type="button">Start my ski day <span aria-hidden="true">→</span></button></div>
+          <div class="mountain-art" aria-hidden="true"><span class="sun"></span><span class="art-caption">FIND YOUR FLOW</span></div>
+        </div>
+        <div id="scene-screen" hidden>
+          <div class="scene-head"><span class="step-name" id="step-name">Moment 1 of 3</span><div class="progress" aria-label="Game progress"><span id="progress-bar" style="width:0%"></span></div></div>
+          <div class="scene-grid"><div class="scene-copy"><span class="weather-chip" id="weather-chip"></span><h2 id="scene-title"></h2><p id="scene-prompt"></p></div><div><div class="choices" id="choices"></div><div class="feedback" id="feedback" hidden><p id="feedback-text"></p><button class="next-button" id="next-button" type="button">Continue to the next moment →</button></div></div></div>
+        </div>
+        <div id="result-screen" hidden>
+          <div class="scene-head"><span class="step-name">YOUR MOUNTAIN DAY</span><span class="weather-chip" id="result-weather"></span></div>
+          <div class="results-grid"><div class="result-copy"><p class="eyebrow">THE DAY YOU DESIGNED</p><h2 id="result-title"></h2><p id="result-description"></p><div class="story-result"><p class="eyebrow">HOW IT ENDED</p><p id="story-text"></p></div><div class="score-plate"><div class="score-number"><span id="score-number">0</span><small>/100</small></div><div class="score-label">Your day score<strong id="score-rank"></strong></div></div><button class="restart-button" id="restart-button" type="button">Play another mountain day ↻</button></div><div class="stats"><h3>Your mountain mix</h3><div id="stat-bars"></div><ul class="trail-notes" id="trail-notes"></ul></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footnote">A small ski-day game by Isabelle Murri · <a href="scratch.html">Back to the skiing page</a></footer>
+
+  <script>
+    const mountains = [
+      {name:"Bluebird", forecast:"Clear skies, firm groomers, and big views.", chip:"BRIGHT & CRISP", scene:"The sky is clear and the groomers are firm. Your group wants a fun first run without burning out before lunch.", options:[
+        {text:"Start with a familiar groomer, then decide together if you want to explore.",note:"A steady warm-up leaves room for more mountain later.",score:[3,3,2]},
+        {text:"Pick a new marked run together and agree on a meeting point.",note:"A shared plan makes exploring feel easy for the whole crew.",score:[2,2,3]},
+        {text:"Follow your favorite route and let everyone catch up when they can.",note:"You know the mountain, though the group could use a clearer plan.",score:[2,1,1]}
+      ]},
+      {name:"Fresh Snow", forecast:"New snow, with clouds drifting across the peaks.", chip:"FRESH & CHANGING", scene:"Fresh snow has landed, and visibility comes and goes. The open, marked runs are still calling your name.", options:[
+        {text:"Choose an open marked run that matches the group's comfort and visibility.",note:"You found the sweet spot: enjoy the snow while staying with the conditions.",score:[3,3,3]},
+        {text:"Stay on familiar terrain until the clouds lift, then reassess.",note:"Patience keeps the day comfortable; the mountain will still be there later.",score:[3,2,2]},
+        {text:"Ask the group what sounds fun, then pick an open route together.",note:"Checking in keeps everyone part of the plan as conditions shift.",score:[2,2,3]}
+      ]},
+      {name:"Flat Light", forecast:"Overcast light is making the terrain harder to read.", chip:"SOFT LIGHT", scene:"Cloud cover has flattened the light, so bumps are harder to spot. Your friends are ready for another lap.", options:[
+        {text:"Choose a familiar, open marked run and keep the pace relaxed.",note:"Good terrain choice: it is easier to read the slope at a comfortable pace.",score:[3,3,2]},
+        {text:"Take a break, check in with your crew, then decide as a group.",note:"A reset gives everyone a chance to share how the day is feeling.",score:[3,2,3]},
+        {text:"Look for a signed, open trail with better visibility and regroup at the lift.",note:"A small route adjustment can bring the whole crew back into view.",score:[2,3,3]}
+      ]}
+    ];
+    const moments = [
+      {title:"First-chair plans",prompt:"The group chat is buzzing and everyone is ready to go. How do you set up the day?",chip:"BEFORE THE FIRST RUN",options:[
+        {text:"Check the open-trail report and match the first run to visibility.",note:"Nice start: you read the mountain before choosing your line.",score:[3,3,2]},
+        {text:"Pack water and layers, then meet your crew at a clear landmark.",note:"Ready gear and a meeting point make the morning smoother.",score:[3,2,3]},
+        {text:"Head for your favorite run; you already know the way.",note:"Familiarity is useful. A quick group check-in would make it even better.",score:[2,1,1]},
+        {text:"Turn the chairlift ride into a dramatic food-review show for your trail mix.",note:"The liftie gives your trail mix review five stars. The crew requests a sequel.",score:[1,2,3],event:"lift-show"}
+      ]},
+      {title:"Pick your next lap",prompt:"The mountain has a different mood today. Where will your crew go from here?",dynamic:true},
+      {title:"The afternoon check-in",prompt:"It is later in the day. Some friends want one more lap; others are ready for a pause.",chip:"CREW CHECK",options:[
+        {text:"Take a snack and water break, then choose an easy final lap together.",note:"That is a thoughtful finish: reset first, then make the last call together.",score:[3,2,3]},
+        {text:"Pick a familiar open run, agree on a meeting spot, and wrap up as a group.",note:"A clear plan and a shared finish make a solid end to the day.",score:[2,3,3]},
+        {text:"Suggest one more fast run before checking how everyone feels.",note:"The enthusiasm is there; a quick check-in keeps the crew on the same page.",score:[1,1,1]},
+        {text:"Ski the last run backward so the group can film your victory lap.",note:"A backwards victory lap is a bold finale. Your legs may have other plans.",score:[0,0,1],event:"backwards-lap"}
+      ]}
+    ];
+    const labels=["Readiness","Mountain sense","Crew spirit"];
+    const parkOption={text:"Go to the terrain park and try a backflip for the group video, even though you have never practiced one.",note:"That is a high-risk choice. The park attempt changes the story of your day.",score:[0,0,0],event:"backflip"};
+    const endings={
+      "lift-show":{headline:"The lift ride gets a five-star review.",story:"Your dramatic trail-mix review becomes the running joke of the day. By lunch, the liftie recognizes your crew and asks for the review of the hot chocolate next."},
+      "backflip":{headline:"The backflip becomes the whole story.",story:"You head to the terrain park and try the backflip for the video. The landing goes wrong, and a friend breaks an ankle while trying to dodge out of the way. Ski patrol takes them to the hospital, and the ski day ends there."},
+      "backwards-lap":{headline:"The victory lap takes a detour.",story:"You try the backwards finale on tired legs, catch an edge, and take a tumble. Ski patrol checks you over; everyone is okay, but the last run turns into a slow trip to the lodge and a legendary clip."}
+    };
+    let day=null,step=0,scores=[0,0,0],notes=[],events=[];
+    const $=id=>document.getElementById(id);
+    function startRun(){day=mountains[Math.floor(Math.random()*mountains.length)];step=0;scores=[0,0,0];notes=[];events=[];$("condition-label").innerHTML=`TODAY'S CONDITIONS <span>· ${day.name}</span>`;$("run-count").textContent=day.forecast;$("start-screen").hidden=true;$("result-screen").hidden=true;$("scene-screen").hidden=false;renderMoment();}
+    function optionsFor(moment){return moment.dynamic?[...day.options,parkOption]:moment.options;}
+    function renderMoment(){const moment=moments[step];$("step-name").textContent=`Moment ${step+1} of 3`;$("progress-bar").style.width=`${(step/3)*100}%`;$("scene-title").textContent=moment.title;$("scene-prompt").textContent=moment.prompt;$("weather-chip").textContent=moment.dynamic?day.chip:moment.chip;const options=optionsFor(moment);$("choices").innerHTML=options.map((option,index)=>`<button class="choice" type="button" data-choice="${index}"><span class="choice-number">${String.fromCharCode(65+index)}</span><span>${option.text}</span></button>`).join("");$("feedback").hidden=true;document.querySelectorAll(".choice").forEach(button=>button.addEventListener("click",()=>choose(Number(button.dataset.choice))));}
+    function choose(index){const selected=optionsFor(moments[step])[index];selected.score.forEach((points,i)=>scores[i]+=points);notes.push(selected.note);if(selected.event)events.push(selected.event);$("choices").hidden=true;$("feedback-text").textContent=selected.note;$("feedback").hidden=false;$("run-count").textContent=`MOMENT ${step+1} COMPLETE`;$("next-button").focus();}
+    function nextMoment(){step++;$("choices").hidden=false;if(step<moments.length){$("run-count").textContent=day.forecast;renderMoment();}else{showResults();}}
+    function showResults(){
+      $("scene-screen").hidden=true;$("result-screen").hidden=false;$("progress-bar").style.width="100%";$("result-weather").textContent=day.name;
+      const total=scores.reduce((a,b)=>a+b,0),penalties=events.reduce((sum,event)=>sum+(event==="backflip"?35:event==="backwards-lap"?20:0),0),percent=Math.max(0,Math.round(total/27*100)-penalties);
+      let rank,headline,copy;
+      if(percent>=84){rank="Mountain MVP";headline="A whole-mountain kind of day.";copy="You balanced the conditions, your own energy, and the group. That is a recipe for a day everyone can enjoy.";}
+      else if(percent>=68){rank="Bluebird architect";headline="You found a great rhythm.";copy="Your choices made room for both a good plan and a little adventure. The crew had a real day out there.";}
+      else if(percent>=50){rank="Cruise director";headline="A relaxed day with good views.";copy="You kept the day moving and left room to adapt. A little more crew check-in could make the next one even better.";}
+      else{rank="Scenic-lap legend";headline="You showed up for the mountain.";copy="Every ski day teaches you something. Next time, check in with the crew and let the conditions help pick the plan.";}
+      const story=events.length?events.map(event=>endings[event].story).join(" "):percent>=68?`Your crew read the ${day.name.toLowerCase()} conditions, found a rhythm on the mountain, and finished the day with enough energy to plan the next one.`:`The ${day.name.toLowerCase()} conditions made for a few changes of plan. Your crew found its way through the day, traded stories on the lift, and headed home with a new idea for next time.`;
+      const mainEvent=events.includes("backflip")?"backflip":events.includes("backwards-lap")?"backwards-lap":events[0];
+      if(mainEvent){headline=endings[mainEvent].headline;copy="Your choices took the story in an unexpected direction. Here is how the day finished.";rank=mainEvent==="backflip"?"Plot twist: hospital trip":mainEvent==="backwards-lap"?"Plot twist: lodge detour":"Lift-ride legend";}
+      $("result-title").textContent=headline;$("result-description").textContent=copy;$("story-text").textContent=story;$("score-number").textContent=percent;$("score-rank").textContent=rank;
+      $("stat-bars").innerHTML=scores.map((value,index)=>`<div class="stat-row"><div class="stat-top"><span>${labels[index]}</span><strong>${value}/9</strong></div><div class="stat-track"><div class="stat-fill" style="width:${(value/9)*100}%"></div></div></div>`).join("");
+      $("trail-notes").innerHTML=notes.map(note=>`<li>${note}</li>`).join("");$("run-count").textContent="DAY COMPLETE · READY FOR ANOTHER?";$("restart-button").focus();
+    }
+    $("start-button").addEventListener("click",startRun);$("next-button").addEventListener("click",nextMoment);$("restart-button").addEventListener("click",startRun);
+  </script>
+</body>
+</html>
